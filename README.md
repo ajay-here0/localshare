@@ -32,28 +32,7 @@ The transfer engine (`js/engine.js`):
 | `js/vendor/` | `qrcode-generator` and `jsQR` (MIT / Apache-2.0), bundled so nothing loads from a CDN |
 | `test/engine.test.mjs` | Engine tests (`npm test`, needs Node 18+) |
 
-## Host it on GitHub Pages
 
-You need a GitHub account and Git installed.
-
-1. On github.com click **New repository**. Name it `localshare`, keep it **Public** (free Pages needs public unless you have a paid plan), do **not** add a README. Create it.
-2. In a terminal, inside this folder:
-
-   ```bash
-   git init
-   git add .
-   git commit -m "LocalShare"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/localshare.git
-   git push -u origin main
-   ```
-
-   (Git asks you to sign in. If it asks for a password, use a Personal Access Token or sign in through the browser prompt.)
-3. On GitHub open the repository, then **Settings > Pages**. Under **Build and deployment**, set **Source: Deploy from a branch**, **Branch: main**, folder **/ (root)**, and **Save**.
-4. Wait 1-2 minutes. The page shows your address: `https://YOUR-USERNAME.github.io/localshare/`.
-5. Open that address on each device **while online** once. Wait for "Ready to work offline." on the home screen. After this the app loads without internet. On Chrome/Edge/Android you can also tap **Install** to add it like an app.
-
-To update later: change files, then `git add . && git commit -m "update" && git push`. Devices pick up the new version on the next visit that has internet (reload twice). If you change any file, also bump `VERSION` in `sw.js` (for example `localshare-v2`) so old caches are replaced.
 
 ## Using it
 
