@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LocalShare</title>
+  <meta name="description" content="Send files directly between devices on the same Wi-Fi. No upload, no cloud, works offline.">
+  <meta name="theme-color" content="#0f6fff">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="./icons/favicon.svg" alt="" width="28" height="28">
+    <span>LocalShare</span>
+  </div>
+  <div class="top-right">
+    <span id="status" class="pill">Not connected</span>
+    <button id="installBtn" class="small" hidden>Install</button>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="viewHome" class="card">
+    <h1>Send files between devices on the same Wi-Fi</h1>
+    <p class="muted">Files go straight from one device to the other. Nothing is uploaded and no internet is needed once this page has loaded. Connect two devices by scanning a QR code or pasting a short code.</p>
+    <label class="field">This device's name
+      <input id="deviceName" maxlength="40" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="row">
+      <button id="btnHost" class="primary">Start a connection</button>
+      <button id="btnJoin">Join a connection</button>
+    </div>
+    <p id="homeNote" class="note"></p>
+  </section>
+
+  <!-- HOST -->
+  <section id="viewHost" class="card" hidden>
+    <h2>Start a connection</h2>
+    <ol class="steps">
+      <li class="step"><b>1.</b> On the other device, open LocalShare and tap <i>Join a connection</i>. Scan this QR code, or copy the code below to it.</li>
+    </ol>
+    <div id="hostQr" class="qr" aria-label="Connection QR code"></div>
+    <p id="hostQrNote" class="note"></p>
+    <div class="codebox">
+      <textarea id="hostCode" readonly rows="3" aria-label="Connection code"></textarea>
+      <button id="copyHost" class="small">Copy code</button>
+    </div>
+    <ol class="steps" start="2">
+      <li class="step"><b>2.</b> The other device will show a reply code. Scan it or paste it here.</li>
+    </ol>
+    <div class="row">
+      <button id="scanReply">Scan reply QR</button>
+    </div>
+    <textarea id="replyInput" rows="3" placeholder="…or paste the reply code here (starts with LS1.)" aria-label="Reply code"></textarea>
+    <div class="row">
+      <button id="btnConnectHost" class="primary">Connect</button>
+      <button id="cancelHost" class="ghost">Cancel</button>
+    </div>
+    <p id="hostMsg" class="note" role="status"></p>
+  </section>
+
+  <!-- JOIN -->
+  <section id="viewJoin" class="card" hidden>
+    <h2>Join a connection</h2>
+    <div id="joinStep1">
+      <p class="step"><b>1.</b> Scan the QR code shown on the other device, or paste its code.</p>
+      <div class="row"><button id="scanOffer" class="primary">Scan QR</button></div>
+      <textarea id="offerInput" rows="3" placeholder="…or paste the code here (starts with LS1.)" aria-label="Connection code"></textarea>
+      <div class="row">
+        <button id="btnUseOffer">Continue</button>
+        <button id="cancelJoin" class="ghost">Cancel</button>
+      </div>
+    </div>
+    <div id="joinStep2" hidden>
+      <p class="step"><b>2.</b> Now show this reply to the other device: let it scan this QR code, or copy the code to it.</p>
+      <div id="joinQr" class="qr" aria-label="Reply QR code"></div>
+      <p id="joinQrNote" class="note"></p>
+      <div class="codebox">
+        <textarea id="joinCode" readonly rows="3" aria-label="Reply code"></textarea>
+        <button id="copyJoin" class="small">Copy code</button>
+      </div>
+      <p class="muted">Waiting for the other device to finish connecting…</p>
+      <div class="row"><button id="cancelJoin2" class="ghost">Cancel</button></div>
+    </div>
+    <p id="joinMsg" class="note" role="status"></p>
+  </section>
+
+  <!-- CONNECTED -->
+  <section id="viewConnected" hidden>
+    <div class="card">
+      <div class="peerline">
+        <div>
+          <div class="muted small-text">Connected to</div>
+          <div id="peerName" class="peername">—</div>
+          <div id="peerInfo" class="muted small-text"></div>
+        </div>
+        <button id="btnDisconnect" class="ghost">Disconnect</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Send files</h2>
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose files to send">
+        <strong>Drop files here</strong> or <u>browse</u>
+        <input id="fileInput" type="file" multiple hidden>
+      </div>
+      <ul id="fileList" class="files"></ul>
+      <div id="sendSummary" class="muted" hidden></div>
+      <div class="winbox">
+        <label for="winRange">Sliding window: <b id="winVal">25</b> chunks <span id="winMem" class="muted"></span></label>
+        <input id="winRange" type="range" min="20" max="30" step="1" value="25">
+      </div>
+      <div class="row"><button id="btnSend" class="primary" disabled>Send</button></div>
+    </div>
+
+    <div id="sendPanel" class="card transfer" hidden></div>
+    <div id="recvPanel" class="card transfer" hidden></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="viewHistory" class="card">
+    <div class="rowspace">
+      <h2>Transfer history</h2>
+      <button id="clearHistory" class="ghost small">Clear</button>
+    </div>
+    <p class="muted small-text">Stored only in this browser.</p>
+    <ul id="history" class="history"></ul>
+  </section>
+</main>
+
+<footer>
+  <span id="netState"></span>
+  <span>Direct device-to-device · encrypted (DTLS) · no cloud</span>
+</footer>
+
+<!-- Incoming request -->
+<dialog id="incoming">
+  <form method="dialog" class="dlg" id="incomingForm">
+    <h2>Incoming files</h2>
+    <p><b id="inFrom"></b> wants to send you:</p>
+    <ul id="inFiles" class="files"></ul>
+    <p id="inTotal" class="muted"></p>
+    <p id="inNote" class="note"></p>
+    <div class="row">
+      <button type="button" id="inAccept" class="primary">Accept</button>
+      <button type="button" id="inReject">Reject</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Camera scanner -->
+<dialog id="scanner">
+  <div class="dlg">
+    <h2>Scan the QR code</h2>
+    <video id="scanVideo" muted playsinline></video>
+    <p id="scanMsg" class="note"></p>
+    <div class="row"><button id="scanCancel">Cancel</button></div>
+  </div>
+</dialog>
+
+<script src="./js/vendor/qrcode.js"></script>
+<script src="./js/vendor/jsQR.js"></script>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
